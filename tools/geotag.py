@@ -6,6 +6,7 @@ import io
 import os
 import urllib.request
 from PIL import Image
+from PIL.TiffImagePlugin import IFDRational
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "photos")
@@ -20,9 +21,9 @@ PHOTOS = [
     ("2026-12-09_02_kilmainham-gaol.jpg", "https://live.staticflickr.com/65535/50849026071_fcc8785997_b.jpg", 53.34195, -6.30965, "2026:12:09 12:51:12"),
     ("2026-12-09_03_st-patricks.jpg", "https://live.staticflickr.com/4443/38065024722_5404032d40_b.jpg", 53.33975, -6.27125, "2026:12:09 15:09:48"),
     ("2026-12-09_04_brazen-head.jpg", "https://live.staticflickr.com/8263/8619733117_9f73037576_b.jpg", 53.34490, -6.27625, "2026:12:09 19:04:26"),
-    ("2026-12-10_01_glendalough-upper-lake.jpg", "https://live.staticflickr.com/3923/14851156971_7f1b25f32b_b.jpg", 53.00650, -6.35000, "2026:12:10 10:48:55"),
+    ("2026-12-10_01_glendalough-upper-lake-v2.jpg", "https://live.staticflickr.com/3923/14851156971_7f1b25f32b_b.jpg", 53.00650, -6.35000, "2026:12:10 10:48:55"),
     ("2026-12-10_02_glendalough-round-tower.jpg", "https://live.staticflickr.com/65535/12033809753_9aeb9394e3_b.jpg", 53.01045, -6.32760, "2026:12:10 12:06:03"),
-    ("2026-12-10_03_kilkenny-castle.jpg", "https://live.staticflickr.com/1883/44092454854_74f3a73551_b.jpg", 52.65000, -7.24900, "2026:12:10 15:01:39"),
+    ("2026-12-10_03_kilkenny-castle-v2.jpg", "https://live.staticflickr.com/1883/44092454854_74f3a73551_b.jpg", 52.65000, -7.24900, "2026:12:10 15:01:39"),
     ("2026-12-10_04_kytelers-inn.jpg", "https://live.staticflickr.com/65535/52886754890_be353ac4ac_b.jpg", 52.65345, -7.25330, "2026:12:10 19:12:44"),
 ]
 
@@ -38,8 +39,9 @@ def dms(value):
     d = int(value)
     m_float = (value - d) * 60
     m = int(m_float)
-    s = round((m_float - m) * 60, 4)
-    return (float(d), float(m), s)
+    s = round((m_float - m) * 60 * 10000)
+    # Explicit denominators: a bare 0.0 float is written as 0/0, which readers reject.
+    return (IFDRational(d, 1), IFDRational(m, 1), IFDRational(s, 10000))
 
 
 def main():
